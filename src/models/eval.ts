@@ -332,7 +332,7 @@ export default class Eval {
   _shared: boolean = false;
   durationMs?: number;
   expectedTestCount?: number;
-  evalStatus?: 'running' | 'complete';
+  evalStatus?: 'running' | 'complete' | 'canceled';
 
   /**
    * The shareable URL for this evaluation, if it has been shared.
@@ -402,7 +402,9 @@ export default class Eval {
     // Extract eval status
     const rawEvalStatus = resultsObj && 'status' in resultsObj ? resultsObj.status : undefined;
     const evalStatus =
-      rawEvalStatus === 'running' || rawEvalStatus === 'complete' ? rawEvalStatus : undefined;
+      rawEvalStatus === 'running' || rawEvalStatus === 'complete' || rawEvalStatus === 'canceled'
+        ? rawEvalStatus
+        : undefined;
 
     const evalInstance = new Eval(eval_.config, {
       id: eval_.id,
@@ -626,7 +628,7 @@ export default class Eval {
       runtimeOptions?: Partial<import('../types').EvaluateOptions>;
       durationMs?: number;
       expectedTestCount?: number;
-      evalStatus?: 'running' | 'complete';
+      evalStatus?: 'running' | 'complete' | 'canceled';
     },
   ) {
     const createdAt = opts?.createdAt || new Date();
@@ -715,7 +717,7 @@ export default class Eval {
     this.expectedTestCount = count;
   }
 
-  setEvalStatus(status: 'running' | 'complete') {
+  setEvalStatus(status: 'running' | 'complete' | 'canceled') {
     this.evalStatus = status;
   }
 
@@ -1660,7 +1662,9 @@ export async function getEvalSummaries(
           ? result.expectedTestCount
           : undefined,
       evalStatus:
-        result.evalStatus === 'running' || result.evalStatus === 'complete'
+        result.evalStatus === 'running' ||
+        result.evalStatus === 'complete' ||
+        result.evalStatus === 'canceled'
           ? result.evalStatus
           : undefined,
     };

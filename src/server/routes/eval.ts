@@ -128,6 +128,11 @@ evalRouter.post('/:id/resume', async (req: Request, res: Response): Promise<void
       return;
     }
 
+    if (eval_.evalStatus === 'running') {
+      res.status(409).json({ success: false, error: 'Evaluation is already running' });
+      return;
+    }
+
     // Reconstruct test suite from the eval's stored config
     const { testSuite } = await resolveConfigs({}, eval_.config);
 
@@ -168,13 +173,25 @@ evalRouter.post('/:id/resume', async (req: Request, res: Response): Promise<void
         job.result = await result.toEvaluateSummary();
         job.evalId = result.id;
       })
-      .catch((error) => {
+      .catch(async (error) => {
         logger.error('[Eval] Failed to resume eval', { error, jobId, evalId });
         const job = evalJobs.get(jobId);
         invariant(job, 'Job not found');
         job.status = 'error';
         job.result = null;
         job.logs = [String(error)];
+        try {
+          const canceledEval = await Eval.findById(evalId);
+          if (canceledEval) {
+            canceledEval.setEvalStatus('canceled');
+            await canceledEval.save();
+          }
+        } catch (cleanupError) {
+          logger.error('[Eval] Failed to update eval status after error', {
+            error: cleanupError,
+            evalId,
+          });
+        }
       });
 
     res.json({ success: true, data: { id: jobId, evalId } });

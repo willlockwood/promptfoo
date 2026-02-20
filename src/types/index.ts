@@ -412,7 +412,7 @@ export interface EvaluateStats {
   tokenUsage: Required<TokenUsage>;
   durationMs?: number;
   expectedTestCount?: number;
-  status?: 'running' | 'complete';
+  status?: 'running' | 'complete' | 'canceled';
 }
 
 export interface EvaluateSummaryV3 {
@@ -1291,7 +1291,7 @@ export type EvalSummary = ResultLightweightWithLabel & {
   }[];
   attackSuccessRate?: number;
   expectedTestCount?: number;
-  evalStatus?: 'running' | 'complete';
+  evalStatus?: 'running' | 'complete' | 'canceled';
 };
 
 export interface OutputMetadata {
